@@ -30,6 +30,7 @@ describe("OracleFeedAggregator", () => {
     const agg = new OracleFeedAggregator();
     const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000002";
 
+    // Zero weight would otherwise contribute to the divisor without any value.
     expect(() =>
       agg.submitFeed({
         feedId,
@@ -45,6 +46,7 @@ describe("OracleFeedAggregator", () => {
     const agg = new OracleFeedAggregator();
     const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000003";
 
+    // Unknown feeds must fail loudly rather than returning a silent default.
     expect(() => agg.getAggregatedValue(feedId)).toThrow();
   });
 });
