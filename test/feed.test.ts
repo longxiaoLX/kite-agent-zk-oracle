@@ -25,4 +25,28 @@ describe("OracleFeedAggregator", () => {
     // (100 * 1 + 200 * 3) / 4 = 700 / 4 = 175
     expect(agg.getAggregatedValue(feedId)).toBe(175n);
   });
+
+  it("rejects submissions with non-positive weight", () => {
+    const agg = new OracleFeedAggregator();
+    const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000002";
+
+    // Zero weight would otherwise contribute to the divisor without any value.
+    expect(() =>
+      agg.submitFeed({
+        feedId,
+        provider: "node-a",
+        value: 100n,
+        weight: 0,
+        timestamp: Date.now(),
+      }),
+    ).toThrow();
+  });
+
+  it("throws when aggregating an unknown feed", () => {
+    const agg = new OracleFeedAggregator();
+    const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000003";
+
+    // Unknown feeds must fail loudly rather than returning a silent default.
+    expect(() => agg.getAggregatedValue(feedId)).toThrow();
+  });
 });
