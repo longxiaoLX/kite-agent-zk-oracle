@@ -25,4 +25,26 @@ describe("OracleFeedAggregator", () => {
     // (100 * 1 + 200 * 3) / 4 = 700 / 4 = 175
     expect(agg.getAggregatedValue(feedId)).toBe(175n);
   });
+
+  it("rejects submissions with non-positive weight", () => {
+    const agg = new OracleFeedAggregator();
+    const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000002";
+
+    expect(() =>
+      agg.submitFeed({
+        feedId,
+        provider: "node-a",
+        value: 100n,
+        weight: 0,
+        timestamp: Date.now(),
+      }),
+    ).toThrow();
+  });
+
+  it("throws when aggregating an unknown feed", () => {
+    const agg = new OracleFeedAggregator();
+    const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000003";
+
+    expect(() => agg.getAggregatedValue(feedId)).toThrow();
+  });
 });
