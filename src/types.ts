@@ -38,7 +38,12 @@ export const AgentOracleProofSchema = z.object({
   value: z.bigint(),
   computationEpoch: z.bigint().min(0n),
   x402ReceiptHash: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
-  zkProof: z.string().regex(/^0x[0-9a-fA-F]+$/),
+  zkProof: z
+    .string()
+    .regex(/^0x(?:[0-9a-fA-F]{2})+$/)
+    .refine((proof) => proof.length > 2, {
+      message: "zkProof must not be empty",
+    }),
 });
 
 export interface OracleVerificationResult {
