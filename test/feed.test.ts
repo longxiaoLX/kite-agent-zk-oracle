@@ -42,6 +42,22 @@ describe("OracleFeedAggregator", () => {
     ).toThrow();
   });
 
+  it("rejects submissions with negative weight", () => {
+    const agg = new OracleFeedAggregator();
+    const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000004";
+
+    // Negative weights would skew the weighted average and must be rejected.
+    expect(() =>
+      agg.submitFeed({
+        feedId,
+        provider: "node-a",
+        value: 100n,
+        weight: -2,
+        timestamp: Date.now(),
+      }),
+    ).toThrow();
+  });
+
   it("throws when aggregating an unknown feed", () => {
     const agg = new OracleFeedAggregator();
     const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000003";
