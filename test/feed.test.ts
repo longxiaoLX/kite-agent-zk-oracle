@@ -65,4 +65,19 @@ describe("OracleFeedAggregator", () => {
     // Unknown feeds must fail loudly rather than returning a silent default.
     expect(() => agg.getAggregatedValue(feedId)).toThrow();
   });
+
+  it("rejects submissions with an empty feed id", () => {
+    const agg = new OracleFeedAggregator();
+
+    // A blank feed id would otherwise create an unaddressable feed bucket.
+    expect(() =>
+      agg.submitFeed({
+        feedId: "",
+        provider: "node-a",
+        value: 100n,
+        weight: 1,
+        timestamp: Date.now(),
+      }),
+    ).toThrow();
+  });
 });
