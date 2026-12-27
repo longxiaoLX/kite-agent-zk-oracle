@@ -32,15 +32,18 @@ export interface AgentOracleProof {
   zkProof: Hex;
 }
 
+const HEX_32_BYTES_REGEX = /^0x[0-9a-fA-F]{64}$/;
+const HEX_BYTES_REGEX = /^0x(?:[0-9a-fA-F]{2})+$/;
+
 export const AgentOracleProofSchema = z.object({
-  feedId: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
-  dataHash: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
+  feedId: z.string().regex(HEX_32_BYTES_REGEX),
+  dataHash: z.string().regex(HEX_32_BYTES_REGEX),
   value: z.bigint(),
   computationEpoch: z.bigint().min(0n),
-  x402ReceiptHash: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
+  x402ReceiptHash: z.string().regex(HEX_32_BYTES_REGEX),
   zkProof: z
     .string()
-    .regex(/^0x(?:[0-9a-fA-F]{2})+$/)
+    .regex(HEX_BYTES_REGEX)
     .refine((proof) => proof.length > 2, {
       message: "zkProof must not be empty",
     }),
