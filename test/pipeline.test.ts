@@ -33,4 +33,15 @@ describe("BatchOraclePipeline", () => {
     expect(res.rejectedCount).toBe(0);
     expect(res.anchoredDigests).toHaveLength(2);
   });
+
+  it("handles an empty proof batch without throwing", async () => {
+    const engine = new KiteZKOracleEngine(KITE_TESTNET_CONFIG, () => true);
+    const pipeline = new BatchOraclePipeline(engine);
+
+    const res = await pipeline.processBatch({ proofs: [], strictEpochOrdering: true });
+    expect(res.totalProcessed).toBe(0);
+    expect(res.acceptedCount).toBe(0);
+    expect(res.rejectedCount).toBe(0);
+    expect(res.anchoredDigests).toHaveLength(0);
+  });
 });
