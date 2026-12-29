@@ -2,17 +2,39 @@ import { KiteZKOracleEngine } from "./oracle.js";
 import { AgentOracleProof } from "./types.js";
 import { type Hex } from "viem";
 
+/**
+ * Request payload for {@link BatchOraclePipeline.processBatch}.
+ */
 export interface BatchOracleRequest {
+  /** Proofs to verify, processed in the order provided. */
   proofs: AgentOracleProof[];
+  /**
+   * When `true`, proofs for the same feed must have strictly increasing
+   * `computationEpoch` values within the batch. A proof whose epoch is less
+   * than or equal to the last accepted epoch for its feed is rejected before
+   * cryptographic verification.
+   */
   strictEpochOrdering?: boolean;
+  /**
+   * When `true`, processing stops immediately after the first rejection
+   * (ordering violation or failed verification). Remaining proofs are ignored.
+   */
   stopOnFirstRejection?: boolean;
 }
 
+/**
+ * Aggregated outcome of a batch verification run.
+ */
 export interface BatchOracleSummary {
+  /** Number of proofs visited, including rejected and unprocessed-after-stop entries. */
   totalProcessed: number;
+  /** Number of proofs accepted and anchored. */
   acceptedCount: number;
+  /** Number of proofs rejected due to ordering violations or failed verification. */
   rejectedCount: number;
+  /** Attestation digests of accepted proofs, in acceptance order. */
   anchoredDigests: Hex[];
+  /** Per-proof rejection details, in rejection order. */
   rejections: Array<{
     feedId: Hex;
     epoch: bigint;
@@ -20,9 +42,25 @@ export interface BatchOracleSummary {
   }>;
 }
 
+/**
+ * Orchestrates verification of multiple {@link AgentOracleProof} entries against
+ * a {@link KiteZKOracleEngine}, applying optional per-feed epoch ordering and
+ * collecting anchored digests plus rejection reasons.
+ */
 export class BatchOraclePipeline {
   constructor(private readonly engine: KiteZKOracleEngine) {}
 
+  /**
+   * Verify each proof in `request.proofs` sequentially.
+   *
+   * Epoch ordering is tracked per feed (case-insensitive `feedId`) using only
+   * accepted proofs, so a rejected proof does not advance the feed's last seen
+   * epoch. When `stopOnFirstRejection` is set, the loop exits on the first
+   * rejection and the returned summary reflects only the proofs processed so far.
+   *
+   * @param request Batch of proofs and processing options.
+   * @returns Counts, anchored digests, and rejection details for the batch.
+   */
   public async processBatch(request: BatchOracleRequest): Promise<BatchOracleSummary> {
     const summary: BatchOracleSummary = {
       totalProcessed: 0,
