@@ -86,6 +86,13 @@ npm run build
 npm test
 ```
 
+### Testing Edge Cases
+
+The unit test suite includes targeted edge-case assertions to guard protocol invariants:
+- Invalid Groth16 proofs are rejected before attestation digests are produced.
+- Non-monotonic `computationEpoch` values are refused to prevent replay attacks.
+- Malformed or mismatched `x402ReceiptHash` values fail verification cleanly.
+
 ---
 
 ## 💡 Usage Example
