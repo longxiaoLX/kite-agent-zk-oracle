@@ -28,4 +28,22 @@ describe("KiteZKOracleEngine", () => {
     const res3 = await engine.verifyOracleProof({ ...proof, computationEpoch: 2n });
     expect(res3.valid).toBe(true);
   });
+
+  it("rejects proofs with an empty zkProof without advancing the epoch", async () => {
+    const engine = new KiteZKOracleEngine(KITE_TESTNET_CONFIG, () => true);
+
+    const proof: AgentOracleProof = {
+      feedId: "0x1111111111111111111111111111111111111111111111111111111111111111",
+      dataHash: "0x2222222222222222222222222222222222222222222222222222222222222222",
+      value: 42000000000n,
+      computationEpoch: 1n,
+      x402ReceiptHash: "0x3333333333333333333333333333333333333333333333333333333333333333",
+      zkProof: "",
+    };
+
+    const res = await engine.verifyOracleProof(proof);
+    expect(res.valid).toBe(false);
+    expect(res.rejectionReason).toMatch(/zk ?proof/i);
+    expect(res.epoch).toBeUndefined();
+  });
 });
