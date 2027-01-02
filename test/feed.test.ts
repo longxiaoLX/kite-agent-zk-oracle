@@ -80,4 +80,20 @@ describe("OracleFeedAggregator", () => {
       }),
     ).toThrow();
   });
+
+  it("rejects submissions with an empty provider", () => {
+    const agg = new OracleFeedAggregator();
+    const feedId = "0xfeed000000000000000000000000000000000000000000000000000000000005";
+
+    // A blank provider would create an unaddressable contributor entry.
+    expect(() =>
+      agg.submitFeed({
+        feedId,
+        provider: "",
+        value: 100n,
+        weight: 1,
+        timestamp: Date.now(),
+      }),
+    ).toThrow();
+  });
 });
